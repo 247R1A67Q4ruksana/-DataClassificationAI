@@ -1,0 +1,54 @@
+import java.util.*;
+
+class DataPoint {
+    double feature;
+    String label;
+
+    DataPoint(double feature, String label) {
+        this.feature = feature;
+        this.label = label;
+    }
+}
+
+public class DataClassificationAI {
+
+    public static String classify(List<DataPoint> trainingData, double testValue, int k) {
+
+        trainingData.sort(Comparator.comparingDouble(
+                p -> Math.abs(p.feature - testValue)));
+
+        Map<String, Integer> votes = new HashMap<>();
+
+        for (int i = 0; i < k; i++) {
+            String label = trainingData.get(i).label;
+            votes.put(label, votes.getOrDefault(label, 0) + 1);
+        }
+
+        return votes.entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue())
+                .get()
+                .getKey();
+    }
+
+    public static void main(String[] args) {
+
+        List<DataPoint> trainingData = new ArrayList<>();
+
+        // Sample Dataset
+        trainingData.add(new DataPoint(20, "Pass"));
+        trainingData.add(new DataPoint(25, "Pass"));
+        trainingData.add(new DataPoint(30, "Pass"));
+        trainingData.add(new DataPoint(5, "Fail"));
+        trainingData.add(new DataPoint(10, "Fail"));
+        trainingData.add(new DataPoint(15, "Fail"));
+
+        double testValue = 18;
+        int k = 3;
+
+        String prediction = classify(trainingData, testValue, k);
+
+        System.out.println("Test Value: " + testValue);
+        System.out.println("Predicted Class: " + prediction);
+    }
+}
